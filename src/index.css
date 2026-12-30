@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-background: #f8fafc;
+  --color-primary: #2878b8;
+  --color-primary-dark: #1f6098;
+  --color-primary-light: #e6f2fa;
+  --color-teal: #ddf3ef;
+  --color-white: #ffffff;
+  --color-ink: #263746;
+  --color-muted: #64748b;
+  --color-border: #e2e8f0;
+
+  --radius-card: 16px;
+  --radius-button: 12px;
+
+  --shadow-card: 0 8px 24px rgba(38, 55, 70, 0.08);
+  --shadow-card-hover: 0 12px 32px rgba(38, 55, 70, 0.12);
+  --shadow-header: 0 2px 12px rgba(38, 55, 70, 0.06);
+
+  --font-heading: "Poppins", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-ink font-body;
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading text-ink;
+    line-height: 1.2;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  section[id] {
+    scroll-margin-top: 96px;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-container px-5 sm:px-6 lg:px-8;
+  }
+
+  .card-base {
+    @apply rounded-card border border-border bg-white shadow-card;
+  }
+
+  .card-hover {
+    @apply transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-card-hover;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
