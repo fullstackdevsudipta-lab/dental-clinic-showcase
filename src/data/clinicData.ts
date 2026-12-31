@@ -19,7 +19,7 @@ export const clinicInfo = {
     tagline: "Gentle Dental Care You Can Trust",
     phone: "+91 98765 43210",
     phoneHref: "tel:+919876543210",
-    whatsappNumber: "919876543210", // digits only, with country code
+    whatsappNumber: "919876543210",
     email: "info@dentalcare.example",
     emailHref: "mailto:info@dentalcare.example",
     address: "123 Healthcare Avenue, Kolkata, West Bengal, India",
@@ -37,6 +37,13 @@ export const clinicInfo = {
         instagram: "https://instagram.com/",
         twitter: "https://twitter.com/",
     },
+    /**
+     * Web3Forms access key.
+     * Read from the Vite environment variable in .env.
+     * The key is public by design (Web3Forms), but keeping it in .env
+     * avoids hard-coding it in source files.
+     */
+    web3formsAccessKey: import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string,
 };
 
 export const heroContent = {

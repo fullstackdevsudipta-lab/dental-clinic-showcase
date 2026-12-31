@@ -25,6 +25,7 @@ export function AppointmentForm({ preselectedTreatment }: AppointmentFormProps) 
     const [submitting, setSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
+    const [honeypot, setHoneypot] = useState("");
 
     useEffect(() => {
         if (preselectedTreatment) {
@@ -46,6 +47,12 @@ export function AppointmentForm({ preselectedTreatment }: AppointmentFormProps) 
         e.preventDefault();
         setSubmitError(null);
 
+        // Honeypot: if this hidden field is filled, treat as spam.
+        if (honeypot.trim() !== "") {
+            setSubmitted(true);
+            return;
+        }
+
         const validationErrors = validateAppointment(data);
         setErrors(validationErrors);
 
@@ -53,14 +60,53 @@ export function AppointmentForm({ preselectedTreatment }: AppointmentFormProps) 
             return;
         }
 
+        const accessKey = clinicInfo.web3formsAccessKey;
+        if (!accessKey || accessKey === "[WEB3FORMS_ACCESS_KEY]") {
+            setSubmitError(
+                "The appointment form is not configured yet. Please call the clinic directly."
+            );
+            return;
+        }
+
         setSubmitting(true);
 
-        // Demo submission — no real backend is connected.
-        // Replace this timeout with a real API request when a backend is available.
-        await new Promise((resolve) => setTimeout(resolve, 900));
+        try {
+            const formData = new FormData();
+            formData.append("access_key", accessKey);
+            formData.append("subject", "New appointment request — DentalCare Clinic");
+            formData.append("from_name", "DentalCare Clinic Website");
+            formData.append("full_name", data.fullName);
+            formData.append("phone", data.phone);
+            formData.append("email", data.email);
+            formData.append("treatment", data.treatment);
+            formData.append("preferred_date", data.date);
+            formData.append("preferred_time", data.time);
+            formData.append("botcheck", "");
 
-        setSubmitting(false);
-        setSubmitted(true);
+            const response = await fetch("https://api.web3forms.com/submit", {
+                method: "POST",
+                body: formData,
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                setSubmitted(true);
+                setData(initialData);
+                setErrors({});
+            } else {
+                setSubmitError(
+                    result.message ||
+                    "Something went wrong while sending your request. Please try again or call the clinic."
+                );
+            }
+        } catch {
+            setSubmitError(
+                "We could not send your request. Please check your internet connection and try again, or call the clinic directly."
+            );
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     const resetForm = () => {
@@ -68,6 +114,7 @@ export function AppointmentForm({ preselectedTreatment }: AppointmentFormProps) 
         setErrors({});
         setSubmitted(false);
         setSubmitError(null);
+        setHoneypot("");
     };
 
     const today = new Date().toISOString().split("T")[0];
@@ -132,14 +179,13 @@ export function AppointmentForm({ preselectedTreatment }: AppointmentFormProps) 
                                     Request received
                                 </h3>
                                 <p className="mb-6 text-body text-ink">
-                                    Thank you, {data.fullName || "friend"}. We've received your
-                                    appointment request and our team will contact you to confirm
-                                    availability.
+                                    Thank you{data.fullName ? `, ${data.fullName}` : ""}. We've
+                                    received your appointment request and our team will contact
+                                    you to confirm availability.
                                 </p>
                                 <p className="mb-6 text-sm text-muted">
-                                    This is a demo submission — no real appointment has been
-                                    scheduled. A live booking system will be connected before
-                                    launch.
+                                    This is a request only — your appointment is not confirmed
+                                    until the clinic contacts you.
                                 </p>
                                 <Button onClick={resetForm}>Submit another request</Button>
                             </div>
@@ -149,6 +195,20 @@ export function AppointmentForm({ preselectedTreatment }: AppointmentFormProps) 
                                 className="card-base space-y-5 p-6 sm:p-8"
                                 noValidate
                             >
+                                {/* Honeypot field — hidden from real users, bots may fill it */}
+                                <div className="absolute -left-[9999px]" aria-hidden="true">
+                                    <label htmlFor="website">Leave this field empty</label>
+                                    <input
+                                        id="website"
+                                        name="website"
+                                        type="text"
+                                        tabIndex={-1}
+                                        autoComplete="off"
+                                        value={honeypot}
+                                        onChange={(e) => setHoneypot(e.target.value)}
+                                    />
+                                </div>
+
                                 {submitError && (
                                     <div
                                         className="flex items-start gap-3 rounded-xl border border-error bg-error-bg p-4"
